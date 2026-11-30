@@ -78,8 +78,7 @@ function guess(n) {
 const files = {
   'about.txt':   () => commands.about.run(),
   'skills.txt':  () => commands.skills.run(),
-  'contact.txt': () => commands.contact.run(),
-  'resume.pdf':  () => commands.resume.run()
+  'contact.txt': () => commands.contact.run()
 };
 
 const commands = {
@@ -96,25 +95,23 @@ const commands = {
   about: {
     help: 'who I am',
     run: () => `${tag('ok', 'Mamdous Laskar')}
-BCA Student · Karimganj College, Assam University
-2nd year · Expected graduation: 2028
+I'm a person who likes computing, especially figuring out how things work
+beneath the surface. I learn by building projects, reading documentation,
+and working through problems.
 
-I'm learning by building. Most of what I know comes from
-creating real projects, reading docs, and breaking things.
-Interested in web dev, clean UI, and practical software.
-
-${tag('info', 'Open to:')} internships, projects, collaborations`
+I also like retro tech and the ideas behind older systems. It's interesting
+to see which ideas have stuck around and how technology has changed since then.`
   },
 
   skills: {
     help: 'tech stack',
     run: () => `${tag('ok', 'Tech skills')}
-${tag('info', 'Languages:')}  JavaScript · Java · Python · C/C++
-${tag('info', 'Frontend:')}   HTML · CSS · React
-${tag('info', 'Backend:')}    Node.js · Express · Spring Boot
-${tag('info', 'Databases:')}  MySQL · MongoDB · PostgreSQL
-${tag('info', 'Tools:')}      Git · Docker · Linux · VS Code
-${tag('warn', 'Learning:')}   DSA · System Design`
+${tag('info', 'Languages:')}          Java · JavaScript · TypeScript · Python
+${tag('info', 'Backend:')}            Spring Boot · Spring Security · JPA / Hibernate · REST APIs · JWT · Maven
+${tag('info', 'Frontend:')}           React
+${tag('info', 'Databases:')}          PostgreSQL · MySQL · MongoDB
+${tag('info', 'Tools:')}              Git / GitHub · Docker · Linux · Postman · IntelliJ IDEA · VS Code
+${tag('warn', 'Currently learning:')} Backend Engineering`
   },
 
   projects: {
@@ -144,18 +141,8 @@ ${tag('info', '04. Terminal Audio Player')}
     run: () => `${tag('ok', 'Contact')}
 ${tag('info', 'Email:')}    <a href="mailto:mamdouslaskar@protonmail.com">mamdouslaskar@protonmail.com</a>
 ${tag('info', 'LinkedIn:')} ${link('https://linkedin.com/in/mamdousahmedlaskar', 'linkedin.com/in/mamdousahmedlaskar')}
-${tag('info', 'GitHub:')}   ${link('https://github.com/mamdous-usual', 'github.com/mamdous-usual')}`
-  },
-
-  resume: {
-    help: 'get my CV',
-    run: () => {
-      location.href = 'mailto:mamdouslaskar@protonmail.com?subject=Resume%20Request&body=Hi%20Mamdous%2C%0A%0AI%27d%20like%20a%20copy%20of%20your%20resume.%0A%0AThanks!';
-      return `${tag('ok', 'Opening your email client...')}
-If it didn't open, email me at:
-<a href="mailto:mamdouslaskar@protonmail.com">mamdouslaskar@protonmail.com</a>
-Subject: Resume Request`;
-    }
+${tag('info', 'GitHub:')}   ${link('https://github.com/mamdous-usual', 'github.com/mamdous-usual')}
+${tag('info', 'X:')}        ${link('https://x.com/mamdouslaskar', 'x.com/mamdouslaskar')}`
   },
 
   social: {
@@ -163,18 +150,18 @@ Subject: Resume Request`;
     run: () => `${tag('ok', 'Social')}
 ${link('https://github.com/mamdous-usual', '    GitHub   →  github.com/mamdous-usual')}
 ${link('https://linkedin.com/in/mamdousahmedlaskar', '    LinkedIn →  linkedin.com/in/mamdousahmedlaskar')}
-${link('https://x.com/mamdouslaskar', '    Twitter  →  x.com/mamdouslaskar')}`
+${link('https://x.com/mamdouslaskar', '    X        →  x.com/mamdouslaskar')}`
   },
 
   neofetch: {
-    help: 'system info, dev edition',
-    run: () => `${tag('ok', 'visitor@mamdous.me')}
+    help: 'site info',
+    run: () => `${tag('ok', 'visitor@mamdous.dev')}
 -------------------
 ${tag('info', 'OS:')}      PortfolioOS (Terminal Edition)
-${tag('info', 'Host:')}    mamdous.me
+${tag('info', 'Host:')}    mamdous.dev
 ${tag('info', 'Shell:')}   visitor-sh 1.0
 ${tag('info', 'Uptime:')}  ${uptime()}
-${tag('info', 'Stack:')}   JS · Java · Python · C/C++`
+${tag('info', 'Stack:')}   Java · JavaScript · TypeScript · Python`
   },
 
   cat: {
@@ -217,8 +204,8 @@ ${tag('info', 'Stack:')}   JS · Java · Python · C/C++`
   banner: {
     help: 'ASCII banner',
     run: () => tag('ok', `+-------------------------------+
-|        MAMDOUS LASKAR          |
-|   &lt; building stuff daily &gt;     |
+|        MAMDOUS LASKAR         |
+|    COMPUTING & RETRO TECH     |
 +-------------------------------+`)
   },
 
@@ -298,7 +285,7 @@ Type a number to guess it. Type ${tag('info', 'quit')} to give up.`;
   hello:  { run: () => tag('ok', "Hello there! Type 'help' to get started.") },
   whoami: { run: () => 'visitor' },
   pwd:    { run: () => '/home/mamdous/portfolio' },
-  ls:     { run: () => `${tag('info', 'about.txt')}  ${tag('ok', 'projects/')}  ${tag('warn', 'resume.pdf')}  ${tag('info', 'skills.txt')}  ${tag('info', 'contact.txt')}` }
+  ls:     { run: () => `${tag('info', 'about.txt')}  ${tag('ok', 'projects/')}  ${tag('info', 'skills.txt')}  ${tag('info', 'contact.txt')}` }
 };
 
 const publicNames = Object.keys(commands).filter(name => commands[name].help);
