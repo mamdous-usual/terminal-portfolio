@@ -17,6 +17,49 @@ let pastPos = 0;
 let suggestPos = -1;
 let game = { active: false, target: 0, tries: 0 };
 
+// --- Virtual File System ---
+const vfs = {
+  '/': {
+    type: 'dir',
+    children: {
+      'about.txt': { type: 'file', content: () => commands.about.run() },
+      'skills.txt': { type: 'file', content: () => commands.skills.run() },
+      'contact.txt': { type: 'file', content: () => commands.contact.run() },
+      'projects': {
+        type: 'dir',
+        children: {
+          'README.txt': { type: 'file', content: () => tag('ok', 'Project directory. Use the links in the projects command!') }
+        }
+      }
+    }
+  }
+};
+let currentDir = '/';
+
+function resolvePath(path) {
+  // Normalize path
+  if (!path || path === '.') return currentDir;
+  if (path.startsWith('/')) return path.replace(/\/+/g, '/');
+  let parts = (currentDir === '/' ? '' : currentDir).split('/').concat(path.split('/'));
+  let stack = [];
+  for (let part of parts) {
+    if (!part || part === '.') continue;
+    if (part === '..') stack.pop();
+    else stack.push(part);
+  }
+  return '/' + stack.join('/');
+}
+
+function getVfsNode(path) {
+  let parts = path.split('/').filter(Boolean);
+  let node = vfs['/'];
+  for (let part of parts) {
+    if (!node.children || !node.children[part]) return null;
+    node = node.children[part];
+  }
+  return node;
+}
+
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasHover = matchMedia('(hover: hover)').matches;
 
@@ -77,11 +120,7 @@ function guess(n) {
 
 /* ---------- commands ---------- */
 
-const files = {
-  'about.txt':   () => commands.about.run(),
-  'skills.txt':  () => commands.skills.run(),
-  'contact.txt': () => commands.contact.run()
-};
+// files object is now handled by VFS
 
 const commands = {
   help: {
@@ -285,12 +324,49 @@ Type a number to guess it. Type ${tag('info', 'quit')} to give up.`;
   vim:    { run: () => tag('err', 'vim: not found. This is a web terminal.') },
   hello:  { run: () => tag('ok', "Hello there! Type 'help' to get started.") },
   whoami: { run: () => 'visitor' },
-  pwd:    { run: () => '/home/mamdous/portfolio' },
-  ls:     { run: () => `${tag('info', 'about.txt')}  ${tag('ok', 'projects/')}  ${tag('info', 'skills.txt')}  ${tag('info', 'contact.txt')}` }
+  pwd: {
+    help: 'print working directory',
+    run: () => currentDir
+  },
+  ls: {
+    help: 'list directory contents',
+    run: () => {
+      const node = getVfsNode(currentDir);
+      if (!node || node.type !== 'dir') return tag('err', 'ls: not a directory');
+      return Object.entries(node.children)
+        .map(([name, child]) => child.type === 'dir' ? tag('ok', name + '/') : tag('info', name))
+        .join('  ');
+    }
+  },
+  cd: {
+    help: 'change directory',
+    usage: 'cd <dir>',
+    run: args => {
+      const target = args[0] || '/';
+      const path = resolvePath(target);
+      const node = getVfsNode(path);
+      if (!node) return tag('err', `cd: ${esc(target)}: No such file or directory`);
+      if (node.type !== 'dir') return tag('err', `cd: ${esc(target)}: Not a directory`);
+      currentDir = path;
+      return '';
+    }
+  },
+  cat: {
+    help: 'read a file (try: ls)',
+    usage: 'cat <file>',
+    run: args => {
+      const name = args[0];
+      if (!name) return tag('warn', 'Usage: cat &lt;file&gt;  (try: ls)');
+      const path = resolvePath(name);
+      const node = getVfsNode(path);
+      if (!node) return tag('err', `cat: ${esc(name)}: No such file or directory`);
+      if (node.type === 'dir') return tag('err', `cat: ${esc(name)}: Is a directory`);
+      return typeof node.content === 'function' ? node.content() : esc(node.content);
+    }
+  }
 };
 
 const publicNames = Object.keys(commands).filter(name => commands[name].help);
-
 
 /* ---------- running a line ---------- */
 
